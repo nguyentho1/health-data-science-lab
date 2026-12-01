@@ -20,28 +20,87 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Install HDSL dependencies
-        run: Rscript install.R
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            libxml2-dev \
+            libv8-dev
 
-      - name: Install rsconnect
-        run: Rscript -e 'install.packages("rsconnect")'
+      - name: Install R dependencies
+        run: |
+          Rscript -e 'install.packages(c(
+            "shiny",
+            "bslib",
+            "ggplot2",
+            "dagitty",
+            "ggdag",
+            "DT",
+            "rsconnect",
+            "jsonlite"
+          ), repos="https://cloud.r-project.org")'
+
+      - name: Verify installed packages
+        run: |
+          Rscript -e '
+            pkgs <- c("shiny","bslib","ggplot2",
+                      "dagitty","ggdag","DT","rsconnect")
+            for (p in pkgs) {
+              library(p, character.only=TRUE)
+              cat(p, as.character(packageVersion(p)), "\n")
+            }
+          '
+
+      - name: Validate scientific engine
+        run: Rscript tests.R
+
+      - name: Validate Shiny application
+        run: |
+          Rscript -e '
+            app <- source("app.R")$value
+            stopifnot(inherits(app, "shiny.appobj"))
+            cat("Shiny application initialized successfully\n")
+          '
 
       - name: Generate manifest.json
-        run: Rscript -e 'rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R", appMode = "shiny")'
-
-      - name: Verify manifest
         run: |
-          test -s manifest.json
-          Rscript -e 'stopifnot(jsonlite::validate(paste(readLines("manifest.json"), collapse="\n")))'
+          rm -f manifest.json
+          Rscript -e '
+            rsconnect::writeManifest(
+              appDir = ".",
+              appFiles = c("app.R", "R/engine.R"),
+              appPrimaryDoc = "app.R",
+              appMode = "shiny",
+              dependencyResolution = "library"
+            )
+          '
 
-      - name: Commit manifest to GitHub
+      - name: Verify manifest dependencies
+        run: |
+          Rscript -e '
+            m <- jsonlite::fromJSON("manifest.json")
+            required <- c("shiny","bslib","ggplot2",
+                          "dagitty","ggdag","DT")
+            missing <- setdiff(required, names(m$packages))
+            print(names(m$packages))
+            if (length(missing) > 0) {
+              stop("Missing packages: ",
+                   paste(missing, collapse=", "))
+            }
+            cat("All required packages are present\n")
+          '
+
+      - name: Commit manifest
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest.json
+
           if git diff --cached --quiet; then
-            echo "Manifest is already up to date."
+            echo "Manifest is up to date"
           else
-            git commit -m "Generate Posit Connect Cloud manifest"
+            git commit -m "Fix HDSL deployment dependencies"
             git push
           fi
