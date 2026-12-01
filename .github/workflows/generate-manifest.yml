@@ -1,0 +1,47 @@
+
+name: Generate Posit Manifest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-manifest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup R runtime
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install HDSL dependencies
+        run: Rscript install.R
+
+      - name: Install rsconnect
+        run: Rscript -e 'install.packages("rsconnect")'
+
+      - name: Generate manifest.json
+        run: Rscript -e 'rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R", appMode = "shiny")'
+
+      - name: Verify manifest
+        run: |
+          test -s manifest.json
+          Rscript -e 'stopifnot(jsonlite::validate(paste(readLines("manifest.json"), collapse="\n")))'
+
+      - name: Commit manifest to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "Manifest is already up to date."
+          else
+            git commit -m "Generate Posit Connect Cloud manifest"
+            git push
+          fi
