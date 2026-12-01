@@ -1,4 +1,9 @@
-library(shiny); library(bslib); library(ggplot2); library(dagitty); library(ggdag); library(DT)
+library(shiny)
+library(bslib)
+library(ggplot2)
+library(dagitty)
+library(ggdag)
+library(DT)
 source('R/engine.R')
 ui <- page_sidebar(title='Health Data Science Lab | v1.0',theme=bs_theme(version=5,bootswatch='flatly'),
  sidebar=sidebar(width=300,selectInput('module','Laboratory',setNames(1:4,scenarios)),sliderInput('n','Sample size',200,10000,1000,step=100),sliderInput('b','Bias mechanism strength',0,1,.6,step=.05),conditionalPanel('input.module == "4"',selectInput('mechanism','Missingness mechanism',c('MCAR','MAR','MNAR'),selected='MAR')),numericInput('seed','Random seed',2026,min=1,max=2147483646),sliderInput('B','Monte Carlo replications',50,1000,200,step=50),actionButton('run','Run Monte Carlo',class='btn-primary'),hr(),helpText('Synthetic data only. Single experiment updates automatically. Monte Carlo uses a snapshot of settings.')),
