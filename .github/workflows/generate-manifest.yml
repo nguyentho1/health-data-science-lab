@@ -27,7 +27,16 @@ jobs:
             libcurl4-openssl-dev \
             libssl-dev \
             libxml2-dev \
-            libv8-dev
+            libv8-dev \
+            libjpeg-dev \
+            libpng-dev \
+            libfontconfig1-dev \
+            libfreetype6-dev \
+            libharfbuzz-dev \
+            libfribidi-dev \
+            libtiff-dev \
+            libcairo2-dev \
+            pkg-config
 
       - name: Install R dependencies
         run: |
