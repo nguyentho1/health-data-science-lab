@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     if(errors.length) throw Error(name+': '+errors.join('; '));
     await page.locator('#language').selectOption('vi');
     await page.getByText('Phòng thí nghiệm',{exact:true}).waitFor({state:'visible',timeout:30000});
-    await page.getByText('Sơ đồ DAG',{exact:true}).waitFor({state:'visible',timeout:30000});
+    await page.locator('.card-header').filter({hasText:'Sơ đồ DAG'}).first().waitFor({state:'visible',timeout:30000});
     await page.locator('#language').selectOption('en');
     await page.getByText('Laboratory',{exact:true}).waitFor({state:'visible',timeout:30000});
     await page.getByRole('button',{name:'Teaching mode'}).click();
