@@ -48,6 +48,6 @@ dt_options <- function(lang, page_length=NULL) {
     info="Hiển thị _START_–_END_ trong tổng số _TOTAL_ dòng",
     infoEmpty="Không có dữ liệu", infoFiltered="(lọc từ _MAX_ dòng)",
     zeroRecords="Không tìm thấy kết quả", emptyTable="Không có dữ liệu",
-    paginate=list(first="Đầu",last="Cuối",next="Tiếp",previous="Trước"))
+    paginate=list(first="Đầu",last="Cuối",`next`="Tiếp",previous="Trước"))
   opts
 }
