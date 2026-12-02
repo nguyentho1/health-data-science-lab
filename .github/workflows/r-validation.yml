@@ -23,3 +23,5 @@ jobs:
         run: test "$(git hash-object R/engine.R)" = bfbe4a3737f6ec1ed6bc0f2d0a4a61460bdef58d
       - name: Run existing simulation smoke tests
         run: Rscript tests.R
+      - name: Check reproducible simulations and bias definitions
+        run: Rscript tests/test-v11.R
