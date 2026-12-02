@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
       if (!await page.locator('#mcPlot img').isVisible()) throw Error('Monte Carlo plot missing');
       const mcCodeBefore = await page.locator('#mcSettings').innerText();
       await page.locator('#language').selectOption('vi');
-      await page.locator('#metrics th:visible').filter({hasText:'Độ bao phủ'}).first().waitFor({state:'visible',timeout:30000});
+      try { await page.locator('#metrics th:visible').filter({hasText:'Độ bao phủ'}).first().waitFor({state:'visible',timeout:30000}); } catch(e) { console.error('METRICS:', await page.locator('#metrics').innerText()); console.error('MC INSIGHT:', await page.locator('#mcInsight').innerText()); throw e; }
       await page.locator('#language').selectOption('en');
       await page.waitForFunction(before => document.querySelector('#mcSettings')?.textContent === before, mcCodeBefore, {timeout:30000});
     }
