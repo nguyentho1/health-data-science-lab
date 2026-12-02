@@ -2561,7 +2561,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "932c222a1d796c72e61ec8aad3fd3412"
+      "checksum": "2915220610d306b36aab6b6736568952"
     },
     "R/dag_visualization.R": {
       "checksum": "5ee8b7910529ba82d48b1803648ff727"
@@ -2573,10 +2573,10 @@
       "checksum": "8233b2acb1c5040e473db6958af9ecae"
     },
     "R/ui_components.R": {
-      "checksum": "3fbcf1086d929beb62116608c42df6e1"
+      "checksum": "3c0a553f3ef85d4d0cff96800bed4a40"
     },
     "www/hdsl.css": {
-      "checksum": "0fdd5e3900cee46b62860e082ada68f6"
+      "checksum": "6be0eb32c865ef862ed5973adbedf29d"
     },
     "www/hdsl.js": {
       "checksum": "1b4826d9b2abbba2951f2cde4f228256"
