@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
       if (!await page.locator('#mcPlot img').isVisible()) throw Error('Monte Carlo plot missing');
       const mcCodeBefore = await page.locator('#mcSettings').innerText();
       await page.locator('#language').selectOption('vi');
-      await page.getByText('Độ bao phủ',{exact:true}).first().waitFor({state:'visible',timeout:30000});
+      await page.locator('#metrics th:visible').filter({hasText:'Độ bao phủ'}).first().waitFor({state:'visible',timeout:30000});
       await page.locator('#language').selectOption('en');
       await page.waitForFunction(before => document.querySelector('#mcSettings')?.textContent === before, mcCodeBefore, {timeout:30000});
     }
