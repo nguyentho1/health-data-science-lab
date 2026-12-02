@@ -6,7 +6,7 @@ dag_plot <- function(m, mechanism) {
     "2"=c(C="Confounder", A="Exposure", Y="Outcome"),
     "3"=c(A="Exposure", K="Collider", U="Common cause", Y="Outcome"),
     "4"=c(C="Covariate", Y="Outcome", R="Observation"))
-  graph$role <- unname(roles[graph$name])
+  graph$data$role <- unname(roles[graph$data$name])
   ggplot(graph, aes(x=x,y=y,xend=xend,yend=yend)) +
     ggdag::geom_dag_edges() +
     ggdag::geom_dag_point(aes(colour=role),size=16) +
