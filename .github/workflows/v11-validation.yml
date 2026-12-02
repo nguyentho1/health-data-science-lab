@@ -28,6 +28,8 @@ jobs:
         run: Rscript tests/test-server-v11.R
       - name: Generate deployment manifest
         run: Rscript scripts/write-manifest.R
+      - name: Record generated manifest for verification
+        run: Rscript -e "cat('MANIFEST_JSON:', jsonlite::toJSON(jsonlite::fromJSON('manifest.json', simplifyVector=FALSE), auto_unbox=TRUE, null='null'))"
       - uses: actions/upload-artifact@v4
         with:
           name: v11-deployment-manifest
