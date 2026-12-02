@@ -7,6 +7,21 @@ const { chromium } = require('playwright');
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto('http://127.0.0.1:3838/',{waitUntil:'networkidle',timeout:60000});
     try { await page.locator('#dag img').waitFor({timeout:60000}); } catch (error) { console.error('PAGE:', (await page.locator('body').innerText()).slice(0,8000)); throw error; }
+    await page.locator('#effects img').waitFor({timeout:60000});
+    for (const id of ['dag','effects']) {
+      const plot = page.locator('#'+id);
+      const box = await plot.boundingBox();
+      if (!box || box.height < 250 || box.width < 250) throw Error(name+': '+id+' has collapsed dimensions');
+      const details = await plot.evaluate(el => {
+        const image = el.querySelector('img');
+        const parent = el.closest('.hdsl-chart');
+        const r = el.getBoundingClientRect(), c = parent.getBoundingClientRect();
+        return {loaded: image && image.complete && image.naturalWidth > 0, plotTop:r.top, plotBottom:r.bottom, cardBottom:c.bottom};
+      });
+      if (!details.loaded || details.plotBottom > details.cardBottom + 2) throw Error(name+': '+id+' image unavailable or clipped');
+    }
+    const dag = await page.locator('#dag').boundingBox(), effects = await page.locator('#effects').boundingBox();
+    if (effects.y < dag.y + dag.height - 2) throw Error(name+': overview charts are not stacked vertically');
     await page.screenshot({path:'screenshots/'+name+'.png',fullPage:true});
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
     if(overflow) throw Error(name+': page overflows viewport');
