@@ -39,3 +39,15 @@ i18n_mc <- function(z,lang) {
       method_names(s$method,lang),s$bias,100*s$coverage,s$valid,s$failed),collapse="; "),
     ". Độ chệch thực nghiệm là trung bình sai số qua các lần lặp hợp lệ. Độ bao phủ và độ chệch có bất định Monte Carlo.")
 }
+
+dt_options <- function(lang, page_length=NULL) {
+  opts <- list(scrollX=TRUE)
+  if(!is.null(page_length)) opts$pageLength <- page_length
+  if(lang=="vi") opts$language <- list(
+    search="Tìm kiếm:", lengthMenu="Hiển thị _MENU_ dòng",
+    info="Hiển thị _START_–_END_ trong tổng số _TOTAL_ dòng",
+    infoEmpty="Không có dữ liệu", infoFiltered="(lọc từ _MAX_ dòng)",
+    zeroRecords="Không tìm thấy kết quả", emptyTable="Không có dữ liệu",
+    paginate=list(first="Đầu",last="Cuối",next="Tiếp",previous="Trước"))
+  opts
+}
