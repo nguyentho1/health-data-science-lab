@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto('http://127.0.0.1:3838/',{waitUntil:'networkidle',timeout:60000});
-    await page.locator('#dag img').waitFor({timeout:60000});
+    try { await page.locator('#dag img').waitFor({timeout:60000}); } catch (error) { console.error('PAGE:', (await page.locator('body').innerText()).slice(0,8000)); throw error; }
     await page.screenshot({path:'screenshots/'+name+'.png',fullPage:true});
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
     if(overflow) throw Error(name+': page overflows viewport');
