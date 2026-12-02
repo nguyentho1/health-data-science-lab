@@ -1,0 +1,57 @@
+name: HDSL v1.1 integration
+on:
+  push:
+    branches: [feature/ui-v1.1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libuv1-dev libv8-dev libicu-dev libtiff-dev libwebp-dev libglpk-dev
+      - name: Install application dependencies
+        run: |
+          Rscript -e "p <- c('shiny','bslib','ggplot2','dagitty','ggdag','DT','rsconnect'); install.packages(p, repos=Sys.getenv('RSPM')); for (pkg in p) { message('Loading ', pkg); loadNamespace(pkg) }"
+      - name: Scientific and reproducibility checks
+        run: Rscript tests/test-v11.R
+      - name: Shiny integration checks
+        run: Rscript tests/test-server-v11.R
+      - name: Generate deployment manifest
+        run: Rscript scripts/write-manifest.R
+      - name: Record generated manifest for verification
+        run: Rscript -e "cat('MANIFEST_JSON:', paste(readLines('manifest.json', warn=FALSE), collapse=''))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v11-deployment-manifest
+          path: manifest.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start Shiny and test responsive views
+        run: |
+          mkdir -p screenshots
+          Rscript -e "shiny::runApp('.', host='127.0.0.1', port=3838)" > shiny.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:3838/ >/dev/null && break; sleep 2; done
+          node tests/responsive.cjs || { cat shiny.log; exit 1; }
+      - name: Save screenshots and server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v11-browser-evidence
+          path: |
+            screenshots/
+            shiny.log
