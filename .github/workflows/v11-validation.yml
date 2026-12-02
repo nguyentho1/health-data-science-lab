@@ -46,7 +46,7 @@ jobs:
           mkdir -p screenshots
           Rscript -e "shiny::runApp('.', host='127.0.0.1', port=3838)" > shiny.log 2>&1 &
           for i in {1..60}; do curl -fsS http://127.0.0.1:3838/ >/dev/null && break; sleep 2; done
-          node tests/responsive.cjs
+          node tests/responsive.cjs || { cat shiny.log; exit 1; }
       - name: Save screenshots and server log
         if: always()
         uses: actions/upload-artifact@v4
