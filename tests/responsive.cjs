@@ -26,6 +26,11 @@ const { chromium } = require('playwright');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
     if(overflow) throw Error(name+': page overflows viewport');
     if(errors.length) throw Error(name+': '+errors.join('; '));
+    await page.locator('#language').selectOption('vi');
+    await page.getByText('Phòng thí nghiệm',{exact:true}).waitFor({state:'visible',timeout:30000});
+    await page.locator('.card-header').filter({hasText:'Sơ đồ DAG'}).first().waitFor({state:'visible',timeout:30000});
+    await page.locator('#language').selectOption('en');
+    await page.getByText('Laboratory',{exact:true}).waitFor({state:'visible',timeout:30000});
     await page.getByRole('button',{name:'Teaching mode'}).click();
     if(!await page.locator('body.teaching-mode').count()) throw Error('Teaching mode did not activate');
     if (name === 'desktop') {
@@ -42,6 +47,11 @@ const { chromium } = require('playwright');
       const metricHeaders = await page.locator('#metrics th').allTextContents();
       if (!metricHeaders.some(x => x.toLowerCase().includes('bias'))) throw Error('Monte Carlo bias header missing');
       if (!await page.locator('#mcPlot img').isVisible()) throw Error('Monte Carlo plot missing');
+      const mcCodeBefore = await page.locator('#mcSettings').innerText();
+      await page.locator('#language').selectOption('vi');
+      try { await page.locator('#metrics th:visible').filter({hasText:'Độ bao phủ'}).first().waitFor({state:'visible',timeout:30000}); } catch(e) { console.error('METRICS:', await page.locator('#metrics').innerText()); console.error('MC INSIGHT:', await page.locator('#mcInsight').innerText()); throw e; }
+      await page.locator('#language').selectOption('en');
+      await page.waitForFunction(before => document.querySelector('#mcSettings')?.textContent === before, mcCodeBefore, {timeout:30000});
     }
     if (errors.length) throw Error(name+': '+errors.join('; '));
     await page.close();
