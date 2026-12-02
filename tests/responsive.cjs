@@ -13,6 +13,22 @@ const { chromium } = require('playwright');
     if(errors.length) throw Error(name+': '+errors.join('; '));
     await page.getByRole('button',{name:'Teaching mode'}).click();
     if(!await page.locator('body.teaching-mode').count()) throw Error('Teaching mode did not activate');
+    if (name === 'desktop') {
+      await page.getByRole('button',{name:'Full screen'}).first().click();
+      await page.waitForFunction(() => !!document.fullscreenElement);
+      await page.getByRole('button',{name:'Full screen'}).first().click();
+      await page.waitForFunction(() => !document.fullscreenElement);
+      const headers = await page.locator('#estimates th').allTextContents();
+      if (!headers.some(x => x.includes('single_sample_error'))) throw Error('Estimation error header missing');
+      await page.evaluate(() => Shiny.setInputValue('B', 50, {priority:'event'}));
+      await page.getByRole('tab',{name:'Monte Carlo'}).click();
+      await page.locator('#run').click();
+      await page.locator('#metrics table').waitFor({state:'visible', timeout:120000});
+      const metricHeaders = await page.locator('#metrics th').allTextContents();
+      if (!metricHeaders.some(x => x.toLowerCase().includes('bias'))) throw Error('Monte Carlo bias header missing');
+      if (!await page.locator('#mcPlot img').isVisible()) throw Error('Monte Carlo plot missing');
+    }
+    if (errors.length) throw Error(name+': '+errors.join('; '));
     await page.close();
   }
   await browser.close();
