@@ -16,3 +16,10 @@ shiny::testServer(server, {
   }
 })
 cat("v1.1 Shiny server tests passed\n")
+
+# Build each diagram, including each missingness graph, to catch plotting errors.
+for (module in 1:4) for (mechanism in c("MCAR","MAR","MNAR")) {
+  built <- ggplot2::ggplot_build(dag_plot(module, mechanism))
+  stopifnot(length(built$data) > 0)
+}
+cat("All DAG plots built successfully\n")
