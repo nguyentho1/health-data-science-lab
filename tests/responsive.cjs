@@ -26,6 +26,11 @@ const { chromium } = require('playwright');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
     if(overflow) throw Error(name+': page overflows viewport');
     if(errors.length) throw Error(name+': '+errors.join('; '));
+    await page.locator('#language').selectOption('vi');
+    await page.getByText('Phòng thí nghiệm',{exact:true}).waitFor({state:'visible',timeout:30000});
+    await page.getByText('Sơ đồ DAG',{exact:true}).waitFor({state:'visible',timeout:30000});
+    await page.locator('#language').selectOption('en');
+    await page.getByText('Laboratory',{exact:true}).waitFor({state:'visible',timeout:30000});
     await page.getByRole('button',{name:'Teaching mode'}).click();
     if(!await page.locator('body.teaching-mode').count()) throw Error('Teaching mode did not activate');
     if (name === 'desktop') {
