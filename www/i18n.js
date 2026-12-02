@@ -1,6 +1,9 @@
 // Static interface labels. Data, inputs and reactive values are never replaced.
 (function(){
  const dict={
+ "method":"Phương pháp", "valid":"Hợp lệ", "failed":"Thất bại", "bias":"Độ chệch", "empirical_SE":"SE thực nghiệm", "mean_model_SE":"SE mô hình trung bình", "coverage":"Độ bao phủ", "MCSE_coverage":"MCSE độ bao phủ", "MCSE_bias":"MCSE độ chệch",
+ "Observed mean":"Trung bình quan sát", "Oracle bias correction":"Hiệu chỉnh oracle", "Crude":"Chưa điều chỉnh", "Adjusted C":"Điều chỉnh C", "Adjusted collider K":"Điều chỉnh collider K", "Complete case":"Phân tích ca đầy đủ", "MAR standardization":"Chuẩn hóa MAR", "Oracle full data":"Oracle toàn bộ dữ liệu",
+ "Search:":"Tìm kiếm:", "Previous":"Trước", "Next":"Tiếp",
  "Laboratory":"Phòng thí nghiệm", "Sample size":"Cỡ mẫu",
  "Bias mechanism strength":"Cường độ cơ chế sai lệch", "Missingness mechanism":"Cơ chế dữ liệu thiếu",
  "Random seed":"Hạt giống ngẫu nhiên (seed)", "Monte Carlo replications":"Số lần lặp Monte Carlo",
