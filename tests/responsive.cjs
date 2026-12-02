@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
       await page.evaluate(() => Shiny.setInputValue('B', 50, {priority:'event'}));
       await page.getByRole('tab',{name:'Monte Carlo'}).click();
       await page.locator('#run').click();
-      await page.locator('#metrics table').waitFor({state:'visible', timeout:120000});
+      await page.locator('#metrics table:visible').first().waitFor({state:'visible', timeout:120000});
       const metricHeaders = await page.locator('#metrics th').allTextContents();
       if (!metricHeaders.some(x => x.toLowerCase().includes('bias'))) throw Error('Monte Carlo bias header missing');
       if (!await page.locator('#mcPlot img').isVisible()) throw Error('Monte Carlo plot missing');
