@@ -16,11 +16,17 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install application dependencies
-        run: Rscript -e "install.packages(c('shiny','bslib','ggplot2','dagitty','ggdag','DT'), repos='https://cloud.r-project.org')"
+        run: Rscript -e "install.packages(c('shiny','bslib','ggplot2','dagitty','ggdag','DT','rsconnect'), repos='https://cloud.r-project.org')"
       - name: Scientific and reproducibility checks
         run: Rscript tests/test-v11.R
       - name: Shiny integration checks
         run: Rscript tests/test-server-v11.R
+      - name: Generate deployment manifest
+        run: Rscript scripts/write-manifest.R
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v11-deployment-manifest
+          path: manifest.json
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
