@@ -21,3 +21,24 @@ jobs:
         run: Rscript tests/test-v11.R
       - name: Shiny integration checks
         run: Rscript tests/test-server-v11.R
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start Shiny and test responsive views
+        run: |
+          mkdir -p screenshots
+          Rscript -e "shiny::runApp('.', host='127.0.0.1', port=3838)" > shiny.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:3838/ >/dev/null && break; sleep 2; done
+          node tests/responsive.cjs
+      - name: Save screenshots and server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v11-browser-evidence
+          path: |
+            screenshots/
+            shiny.log
