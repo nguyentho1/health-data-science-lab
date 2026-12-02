@@ -21,7 +21,7 @@ jobs:
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev libpng-dev libjpeg-dev libuv1-dev libv8-dev libicu-dev libtiff-dev libwebp-dev
       - name: Install application dependencies
         run: |
-          Rscript -e "p <- c('shiny','bslib','ggplot2','dagitty','ggdag','DT','rsconnect'); install.packages(p, repos=Sys.getenv('RSPM')); missing <- p[!vapply(p, requireNamespace, logical(1), quietly=TRUE)]; if(length(missing)) stop('Missing packages: ', paste(missing, collapse=', '))"
+          Rscript -e "p <- c('shiny','bslib','ggplot2','dagitty','ggdag','DT','rsconnect'); install.packages(p, repos=Sys.getenv('RSPM')); for (pkg in p) { message('Loading ', pkg); loadNamespace(pkg) }"
       - name: Scientific and reproducibility checks
         run: Rscript tests/test-v11.R
       - name: Shiny integration checks
